@@ -1,0 +1,192 @@
+{
+  "name": "LLM-ChessCoach",
+  "description": "AI-powered chess coaching API that combines Stockfish engine analysis with Large Language Models to provide personalized coaching feedback and game analysis.",
+  "repository": "https://github.com/yourusername/LLM-ChessCoach",
+  "logo": "https://raw.githubusercontent.com/yourusername/LLM-ChessCoach/master/docs/logo.png",
+  "keywords": [
+    "chess",
+    "ai",
+    "llm",
+    "stockfish",
+    "fastapi",
+    "coaching",
+    "game-analysis",
+    "openai"
+  ],
+  "success_url": "/docs",
+  "buildpacks": [
+    {
+      "url": "https://github.com/heroku/heroku-buildpack-apt"
+    },
+    {
+      "url": "heroku/python"
+    }
+  ],
+  "formation": {
+    "web": {
+      "quantity": 1,
+      "size": "standard-1x"
+    }
+  },
+  "stack": "heroku-22",
+  "env": {
+    "ENVIRONMENT": {
+      "description": "Application environment (development or production)",
+      "value": "production",
+      "required": true
+    },
+    "BACKEND_AUTH_SECRET": {
+      "description": "Signing secret for backend-issued bearer tokens after Apple authentication",
+      "required": true,
+      "generator": "secret"
+    },
+    "APPLE_BUNDLE_ID": {
+      "description": "Production iOS bundle ID used as the Apple identity token audience",
+      "required": true
+    },
+    "APPLE_APPLE_ID": {
+      "description": "Numeric App Store Connect Apple app ID used for production signed-data verification",
+      "required": true
+    },
+    "DATABASE_URL": {
+      "description": "PostgreSQL connection string for user entitlements, usage, and App Store purchases",
+      "required": true
+    },
+    "APPSTORE_PRODUCT_ID_30_GAMES": {
+      "description": "Consumable App Store product ID for the 30-game top-up",
+      "required": true
+    },
+    "APPSTORE_ROOT_CERT_PATHS": {
+      "description": "Comma-separated file paths to Apple root certificate PEMs for signed transaction verification",
+      "required": true
+    },
+    "APPSTORE_ISSUER_ID": {
+      "description": "Optional App Store Server API issuer ID for future server lookups",
+      "required": false
+    },
+    "APPSTORE_KEY_ID": {
+      "description": "Optional App Store Server API key ID for future server lookups",
+      "required": false
+    },
+    "APPSTORE_PRIVATE_KEY": {
+      "description": "Optional App Store Server API private key for future server lookups",
+      "required": false
+    },
+    "FREE_GAMES_PER_DAY": {
+      "description": "Number of free trial games available per UTC day",
+      "value": "5",
+      "required": false
+    },
+    "TRIAL_DAYS": {
+      "description": "Number of days the free trial remains active after first backend auth",
+      "value": "14",
+      "required": false
+    },
+    "APPSTORE_GAMES_PER_PURCHASE": {
+      "description": "How many games a successful App Store consumable grants",
+      "value": "30",
+      "required": false
+    },
+    "API_KEY": {
+      "description": "Optional development-only API key bypass for `/v1/*` when Apple auth is not being exercised",
+      "required": false,
+      "generator": "secret"
+    },
+    "OPENAI_API_KEY": {
+      "description": "OpenAI API key (or compatible API key from OpenRouter, etc.) for LLM coaching features",
+      "required": true
+    },
+    "OPENAI_MODEL": {
+      "description": "LLM model to use for coaching (default: google/gemini-2.5-flash-lite for cost efficiency)",
+      "value": "google/gemini-2.5-flash-lite",
+      "required": false
+    },
+    "OPENAI_API_ENDPOINT": {
+      "description": "Custom OpenAI-compatible API endpoint (e.g., https://openrouter.ai/api/v1)",
+      "value": "https://openrouter.ai/api/v1",
+      "required": false
+    },
+    "STOCKFISH_PATH": {
+      "description": "Path to Stockfish binary (installed via Aptfile)",
+      "value": "/usr/games/stockfish",
+      "required": true
+    },
+    "MULTIPV": {
+      "description": "Number of principal variations to analyze (1-5). Higher = more alternatives shown but slower. Recommended: 3 for Standard dynos, 5 for Performance dynos",
+      "value": "3",
+      "required": false
+    },
+    "NODES_PER_PV": {
+      "description": "Stockfish nodes per variation. Higher = more accurate but slower. Recommended: 100000-500000 for Standard dynos, 1000000 for Performance dynos",
+      "value": "250000",
+      "required": false
+    },
+    "LOG_LEVEL": {
+      "description": "Logging verbosity level",
+      "value": "INFO",
+      "required": false
+    },
+    "ALLOWED_ORIGINS": {
+      "description": "CORS allowed origins (comma-separated). Use * for all origins (not recommended in production) or specify your frontend domain(s)",
+      "value": "*",
+      "required": false
+    },
+    "GUNICORN_WORKERS": {
+      "description": "Number of Gunicorn worker processes. Default is (CPU count * 2 + 1). Standard-1x: 2-4, Standard-2x: 4-8",
+      "value": "4",
+      "required": false
+    },
+    "LICHESS_API_TOKEN": {
+      "description": "Optional: Lichess API token for fetching games from Lichess",
+      "required": false
+    }
+  },
+  "addons": [
+    {
+      "plan": "heroku-redis:mini",
+      "as": "REDIS",
+      "options": {
+        "wait": true
+      }
+    }
+  ],
+  "scripts": {
+    "postdeploy": "echo 'LLM-ChessCoach deployed successfully! Visit /docs for API documentation.'"
+  },
+  "environments": {
+    "review": {
+      "formation": {
+        "web": {
+          "quantity": 1,
+          "size": "basic"
+        }
+      },
+      "env": {
+        "MULTIPV": {
+          "value": "2"
+        },
+        "NODES_PER_PV": {
+          "value": "50000"
+        }
+      },
+      "addons": []
+    },
+    "test": {
+      "formation": {
+        "web": {
+          "quantity": 1,
+          "size": "basic"
+        }
+      },
+      "env": {
+        "MULTIPV": {
+          "value": "2"
+        },
+        "NODES_PER_PV": {
+          "value": "50000"
+        }
+      },
+      "addons": []
+    }
+  }
+}
